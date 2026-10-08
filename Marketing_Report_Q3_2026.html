@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Report — Q3 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --ink:#e8eaed; --muted:#9aa2ad;
+    --line:#2a2f3a; --brand:#6c8cff; --brand2:#39d0a3; --accent:#ffb454; --pink:#ff6b9d;
+    --pos:#39d0a3; --neg:#ff6b6b; --shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:var(--brand);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px 80px}
+
+  header.hero{background:radial-gradient(1200px 400px at 20% -10%,rgba(108,140,255,.25),transparent),
+    radial-gradient(900px 400px at 90% 0%,rgba(57,208,163,.18),transparent),var(--panel);
+    border-bottom:1px solid var(--line);padding:56px 0 44px;margin-bottom:36px}
+  .hero .wrap{padding-bottom:0}
+  .eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--brand2);font-weight:700}
+  h1{font-size:44px;line-height:1.05;margin:10px 0 8px;font-weight:800;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:17px;max-width:640px}
+
+  nav.toc{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  nav.toc a{background:var(--panel2);border:1px solid var(--line);padding:8px 15px;border-radius:999px;
+    font-size:13px;color:var(--ink);font-weight:600;transition:.15s}
+  nav.toc a:hover{border-color:var(--brand);color:var(--brand)}
+
+  section{margin-top:56px;scroll-margin-top:20px}
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .sec-num{width:38px;height:38px;flex:0 0 38px;border-radius:10px;display:grid;place-items:center;
+    font-weight:800;font-size:16px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#0b0d12}
+  h2{font-size:28px;margin:0;font-weight:800;letter-spacing:-.01em}
+  .sec-desc{color:var(--muted);margin:2px 0 22px;font-size:15px}
+  h3{font-size:18px;margin:34px 0 12px;font-weight:700;color:var(--ink)}
+  h3 .tag{font-size:11px;color:var(--muted);font-weight:600;margin-left:8px;text-transform:uppercase;letter-spacing:.08em}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:6px 0 8px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .v{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .kpi .d{font-size:12px;margin-top:6px;font-weight:600}
+  .up{color:var(--pos)} .down{color:var(--neg)}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);margin:16px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .chart-box{position:relative;height:300px}
+  .panel .cap{font-size:13px;color:var(--muted);margin-top:10px}
+  .panel h4{margin:0 0 12px;font-size:15px;font-weight:700}
+
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin:16px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+  thead th{background:var(--panel2);text-align:left;padding:11px 14px;font-weight:700;font-size:12.5px;
+    text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:1px solid var(--line)}
+  tbody td{padding:10px 14px;border-bottom:1px solid var(--line)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:rgba(108,140,255,.06)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .bar-cell{position:relative}
+  .barfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(108,140,255,.22),rgba(57,208,163,.12))}
+  .bar-cell span{position:relative}
+
+  .stars{color:var(--accent);letter-spacing:1px}
+
+  .reviews{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .rev{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .rev .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+  .rev .game{font-weight:700;font-size:14px}
+  .rev .meta{font-size:11.5px;color:var(--muted)}
+  .rev .body{font-size:13.5px;color:#d3d7de}
+
+  .callout{background:linear-gradient(135deg,rgba(108,140,255,.10),rgba(57,208,163,.06));
+    border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:12px;padding:14px 18px;margin:14px 0;font-size:14.5px}
+  .next{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .next .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .next .card h5{margin:0 0 10px;font-size:14px;font-weight:800;color:var(--brand2)}
+  .next .card ul{margin:0;padding-left:18px;font-size:13px;color:#cfd4dc}
+  .next .card li{margin-bottom:6px}
+
+  .mrow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+  .mrow:last-child{border-bottom:none}
+  .mlabel{flex:0 0 72px;font-weight:800;color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding-top:1px}
+  .mgames{color:#cfd4dc}
+
+  footer{margin-top:64px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:13px;text-align:center}
+
+  @media(max-width:760px){
+    h1{font-size:32px}.grid2{grid-template-columns:1fr}.reviews{grid-template-columns:1fr}
+    .next{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Marketing Team · Quarterly Review</div>
+    <h1>Marketing Report — Q3 2026</h1>
+    <p class="sub">Performance across Player &amp; Customer Service, Motion Graphic production, and Storekit / Content / ASO for July–September 2026.</p>
+    <nav class="toc">
+      <a href="#cs">① Customer Service</a>
+      <a href="#motion">② Motion Graphic</a>
+      <a href="#aso">③ Storekit, Content &amp; ASO</a>
+      <a href="#next">Next in H2</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ================= CUSTOMER SERVICE ================= -->
+<section id="cs">
+  <div class="sec-head"><div class="sec-num">1</div><h2>Customer Service</h2></div>
+  <p class="sec-desc">Player support across supported and maintenance games — ticket handling, response times, and store reviews.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">1,962</div><div class="l">Total tickets (unique threads)</div></div>
+    <div class="kpi"><div class="v">4,127</div><div class="l">Total emails handled</div></div>
+    <div class="kpi"><div class="v">2.3</div><div class="l">Avg messages / ticket</div></div>
+    <div class="kpi"><div class="v">16s</div><div class="l">Median auto-response<div class="d">75% acknowledged &lt; 20s</div></div></div>
+    <div class="kpi"><div class="v">18s</div><div class="l">Median resolution<div class="d">75th pct: 33m · same-day</div></div></div>
+  </div>
+
+  <h3>Player Support <span class="tag">Ticket volume</span></h3>
+  <div class="grid2">
+    <div class="panel">
+      <h4>Ticket volume by week</h4>
+      <div class="chart-box"><canvas id="cWeek"></canvas></div>
+      <p class="cap">Full weeks ranged 110 (W35) to 168 (W28), averaging 136/week. W27 &amp; W40 are partial. 52 older threads with Q3 replies are excluded from this chart.</p>
+    </div>
+    <div class="panel">
+      <h4>Ticket share by game</h4>
+      <div class="chart-box"><canvas id="cGame"></canvas></div>
+      <p class="cap">Woody Puzzle drives 39% of all tickets. Untagged = general inquiries, receipts, and partnership emails.</p>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Game</th><th class="num">Tickets</th><th class="num">Emails</th><th class="num">Share</th></tr></thead>
+      <tbody id="tGame"></tbody>
+    </table>
+  </div>
+
+  <h3>Ratings &amp; Reviews</h3>
+  <div class="kpis">
+    <div class="kpi"><div class="v">4.6 <span class="stars">★</span></div><div class="l">Avg rating, supported games</div></div>
+    <div class="kpi"><div class="v">529</div><div class="l">Reviews replied to</div></div>
+    <div class="kpi"><div class="v">529</div><div class="l">Total reviews (Q3)</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h4>Review volume by month</h4>
+      <div class="chart-box"><canvas id="cRevMonth"></canvas></div>
+      <p class="cap">Volume grew through the quarter; positives consistently outnumber negatives.</p>
+    </div>
+    <div class="panel">
+      <h4>Review volume by game</h4>
+      <div class="chart-box"><canvas id="cRevGame"></canvas></div>
+      <p class="cap">Backpack Master dominates review volume (375) following its launch push.</p>
+    </div>
+  </div>
+
+  <h3>Highlighted 5★ Reviews</h3>
+  <div class="reviews" id="revCards"></div>
+</section>
+
+<!-- ================= MOTION GRAPHIC ================= -->
+<section id="motion">
+  <div class="sec-head"><div class="sec-num">2</div><h2>Motion Graphic</h2></div>
+  <p class="sec-desc">Creative production across UA videos, in-game videos, store videos, and UA briefs.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">433</div><div class="l">UA videos<div class="d">avg 144 / month</div></div></div>
+    <div class="kpi"><div class="v">13</div><div class="l">In-game videos</div></div>
+    <div class="kpi"><div class="v">3</div><div class="l">Store videos</div></div>
+    <div class="kpi"><div class="v">12</div><div class="l">UA briefs</div></div>
+    <div class="kpi"><div class="v">16</div><div class="l">Games with creatives</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h4>Creative output by month</h4>
+      <div class="chart-box"><canvas id="cMotionMonth"></canvas></div>
+      <p class="cap">July's 341 UA videos account for the bulk of quarterly output; in-game &amp; store videos concentrated in August.</p>
+    </div>
+    <div class="panel">
+      <h4>UA video concentration (top games)</h4>
+      <div class="chart-box"><canvas id="cMotionGame"></canvas></div>
+      <p class="cap">Rush Tank alone drives 76.4% of UA videos; top 3 games account for 86.1%.</p>
+    </div>
+  </div>
+
+  <h3>Creatives by game <span class="tag">all types</span></h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Game</th><th class="num">In-Game</th><th class="num">Store</th><th class="num">UA Video</th><th class="num">UA Brief</th></tr></thead>
+      <tbody id="tMotion"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= STOREKIT / ASO ================= -->
+<section id="aso">
+  <div class="sec-head"><div class="sec-num">3</div><h2>Storekit, Content &amp; ASO</h2></div>
+  <p class="sec-desc">Store-kit research, descriptions, promo texts, and content polishing — plus expanded ASO support.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">24</div><div class="l">Games supported in Q3<div class="d">store kits · descriptions · polishing</div></div></div>
+    <div class="kpi"><div class="v">10</div><div class="l">July 2026 games</div></div>
+    <div class="kpi"><div class="v">6</div><div class="l">August 2026 games</div></div>
+    <div class="kpi"><div class="v">8</div><div class="l">September 2026 games</div></div>
+  </div>
+
+  <div class="callout">
+    <strong>Expanded ASO scope:</strong> in addition to standard content creation and visual briefs for game screenshots, we expanded our ASO (App Store Optimization) tasks by researching and A/B testing screenshots — most notably for <em>Epic Idle War: Backpack Master</em>.
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h4>Games supported — month by month (2026)</h4>
+      <div class="chart-box"><canvas id="cAsoYear"></canvas></div>
+      <p class="cap">Output climbed through the year, peaking at 10 games in July. Q3 months are highlighted.</p>
+    </div>
+    <div class="panel">
+      <h4>Q3 2026 monthly breakdown</h4>
+      <div class="chart-box"><canvas id="cAsoMonth"></canvas></div>
+      <p class="cap">24 games across July (10), August (6), and September (8).</p>
+    </div>
+  </div>
+
+  <h3>Games supported — Q3 2026 <span class="tag">by month</span></h3>
+  <div class="panel"><div id="q3list"></div></div>
+</section>
+
+<!-- ================= NEXT ================= -->
+<section id="next">
+  <div class="sec-head"><div class="sec-num">→</div><h2>Next in H2 2026</h2></div>
+  <p class="sec-desc">Focus areas for the remainder of the year.</p>
+  <div class="next">
+    <div class="card">
+      <h5>ASO &amp; Storekit</h5>
+      <ul>
+        <li>Long &amp; short descriptions and promo texts for games</li>
+        <li>Research and apply new tactics / trends</li>
+        <li>Apply AI in workflows to improve ASO content &amp; store visuals</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h5>Clip Production</h5>
+      <ul>
+        <li>Apply more creative effects &amp; animation to prototype clips to help product teams finalize games</li>
+        <li>Improve freelancer workflows to increase video production volume</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h5>Player Support</h5>
+      <ul>
+        <li>Build and launch internal helpdesk: <strong>Owl Desk</strong></li>
+        <li>Continue supporting players for all existing games</li>
+        <li>Ready for new releases: playtest feedback, in-app support, FAQs, communities</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Marketing Report · Q3 2026 (July–September) &nbsp;•&nbsp; Generated from the Marketing Team quarterly review.
+</footer>
+
+</div>
+
+<script>
+Chart.defaults.color = '#9aa2ad';
+Chart.defaults.font.family = "-apple-system, Segoe UI, Roboto, sans-serif";
+Chart.defaults.borderColor = 'rgba(255,255,255,.06)';
+const C = {brand:'#6c8cff', green:'#39d0a3', accent:'#ffb454', pink:'#ff6b9d', red:'#ff6b6b', muted:'#5b6472'};
+const money=n=>n.toLocaleString();
+
+/* ---------- Customer Service ---------- */
+const weekLabels=['W27','W28','W29','W30','W31','W32','W33','W34','W35','W36','W37','W38','W39','W40'];
+const weeks=[78,168,136,157,139,121,118,132,110,152,120,137,137,54];
+new Chart(cWeek,{type:'line',data:{labels:weekLabels,
+  datasets:[{data:weeks,borderColor:C.brand,backgroundColor:'rgba(108,140,255,.15)',fill:true,tension:.35,pointRadius:2,pointHoverRadius:5,borderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+  scales:{y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.05)'}},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:14}}}}});
+
+const gameData=[["Woody Puzzle",763,1659,38.9],["Woody Origin",278,581,14.2],["Woody 99",204,491,10.4],["Untagged / general",189,null,9.6],["Backpack Master",123,null,6.3],["Woody Battle",85,319,4.3],["Block Puzzle 100",71,219,3.6],["Woody Cross",67,152,3.4],["Color Island",67,150,3.4],["Woody Extreme",61,126,3.1],["Block Puzzle Westerly",26,52,1.3],["Block Cash",19,null,1.0],["Pixel Isle",9,null,0.5]];
+new Chart(cGame,{type:'doughnut',data:{labels:gameData.map(g=>g[0]),
+  datasets:[{data:gameData.map(g=>g[1]),
+  backgroundColor:['#6c8cff','#39d0a3','#ffb454','#5b6472','#ff6b9d','#8b6cff','#4fc3f7','#a0d468','#f78ca0','#ffd166','#c58bff','#ff9f68','#5ad1e8'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right',labels:{boxWidth:11,font:{size:11},padding:8}}}}});
+
+const tG=document.getElementById('tGame');const maxTix=763;
+gameData.forEach(g=>{const pct=(g[1]/maxTix*100).toFixed(1);
+  tG.innerHTML+=`<tr><td class="bar-cell"><div class="barfill" style="width:${pct}%"></div><span>${g[0]}</span></td>
+  <td class="num">${money(g[1])}</td><td class="num">${g[2]?money(g[2]):'—'}</td><td class="num">${g[3]}%</td></tr>`;});
+
+const months=['Jul','Aug','Sep'];
+new Chart(cRevMonth,{type:'bar',data:{labels:months,
+  datasets:[{label:'Positive',data:[86,97,105],backgroundColor:C.green,borderRadius:5},
+  {label:'Negative',data:[75,93,73],backgroundColor:C.red,borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:12}}},
+  scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,grid:{color:'rgba(255,255,255,.05)'}}}}});
+
+const revGame=[["Backpack Master",375],["Woody Puzzle",36],["Color Island",33],["Woody Origin",29],["Woody 99",17],["Block Puzzle 100",12],["Pixel Isle",11],["Woody Battle",8],["Woody Cross",4],["Woody Dice Merge",2],["Fantasy Pop",2]];
+new Chart(cRevGame,{type:'bar',data:{labels:revGame.map(r=>r[0]),
+  datasets:[{data:revGame.map(r=>r[1]),backgroundColor:C.brand,borderRadius:5}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+  scales:{x:{beginAtZero:true,grid:{color:'rgba(255,255,255,.05)'}},y:{grid:{display:false},ticks:{font:{size:11}}}}}});
+
+const reviews=[
+["Woody 99","iOS · USA · 8/28/2026","ag90ken","I have played this game daily since early 2021. I recently upgraded my phone and the app stopped playing the daily puzzles. I contacted support and was very impressed by the speed of the response and the thorough assistance I received. Great game and a great support system to back it up."],
+["Backpack Master","Google Play · 9/18/2026","Elisa Chilvers","The issues I've presented have been fixed. This game is hands down the best of the 3 available games of this type! Epic battles with little soldiers flying everywhere, and fantastically fun challenges with great bonus goodies! Thank you for this masterpiece! 😁"],
+["Backpack Master","Google Play · 8/9/2026","C R","This game is amazing. I love the Metal Slug type graphics. A great way to spend time. I'd HIGHLY encourage the lifetime pass if you can swing it — soooooo worth it. I hope the developer makes more games like this."],
+["Color Island","Google Play · 7/22/2026","Miranda Ruther","I really enjoy this app to relax and unwind. I don't keep the subscription long term but will do a week or two or a few months. Very easy to cancel and resubscribe."],
+["Woody 99","Google Play · 8/10/2026","Frances John","Been playing this game every day for a long time. Keeps my brain active by making me think."],
+["Pixel Isle","iOS · Australia · 7/11/2026","JemJem46","It's fun to see the pixel art placed onto an island, and it's a great game for passing time."]
+];
+const rc=document.getElementById('revCards');
+reviews.forEach(r=>{rc.innerHTML+=`<div class="rev">
+  <div class="top"><span class="game">${r[0]}</span><span class="stars">★★★★★</span></div>
+  <div class="meta">${r[2]} · ${r[1]}</div>
+  <div class="body">${r[3]}</div></div>`;});
+
+/* ---------- Motion ---------- */
+new Chart(cMotionMonth,{type:'bar',data:{labels:months,
+  datasets:[
+   {label:'UA Video',data:[341,38,54],backgroundColor:C.brand,borderRadius:4},
+   {label:'In-Game',data:[0,12,1],backgroundColor:C.green,borderRadius:4},
+   {label:'Store',data:[0,3,0],backgroundColor:C.accent,borderRadius:4},
+   {label:'UA Brief',data:[4,4,4],backgroundColor:C.pink,borderRadius:4}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:12}}},
+  scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.05)'}}}}});
+
+new Chart(cMotionGame,{type:'doughnut',data:{labels:['Rush Tank','3D Cube Maze','Dino Doku','Other 13 games'],
+  datasets:[{data:[331,30,12,433-331-30-12],backgroundColor:['#6c8cff','#39d0a3','#ffb454','#5b6472'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right',labels:{boxWidth:11,font:{size:11},padding:8}}}}});
+
+const motion=[["PD253 Rush Tank",12,3,331,0],["PD384 Sheep Cargo",1,0,4,0],["PD361 Color Ring Blast",0,0,7,0],["PD370 Dino Doku",0,0,12,0],["PD350 Clue Sudoku",0,0,4,0],["PD372 Sortopia Hexa Puzzle",0,0,3,0],["PD362 Ninja Fury",0,0,6,0],["PD376 Car Away",0,0,7,0],["PD379 Bubble Sort",0,0,8,0],["PD377 Frog Jam",0,0,3,0],["PD371 Tank War Squad",0,0,7,0],["PD347 Block Boom",0,0,4,0],["3D Cube Maze",0,0,30,8],["PD385 Star Fill",0,0,4,0],["386 Picture Word Game",0,0,3,0],["Bee Hunt",0,0,0,4]];
+const tM=document.getElementById('tMotion');
+motion.forEach(m=>{const pct=(m[3]/331*100).toFixed(1);
+  tM.innerHTML+=`<tr><td class="bar-cell"><div class="barfill" style="width:${pct}%"></div><span>${m[0]}</span></td>
+  <td class="num">${m[1]||'—'}</td><td class="num">${m[2]||'—'}</td><td class="num">${m[3]||'—'}</td><td class="num">${m[4]||'—'}</td></tr>`;});
+
+/* ---------- ASO ---------- */
+const yLabels=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+const yData=[3,4,5,9,9,9,10,6,8];
+new Chart(cAsoYear,{type:'bar',data:{labels:yLabels,
+  datasets:[{data:yData,backgroundColor:yLabels.map((_,i)=>i>=6?C.brand:C.muted),borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+' games'}}},
+  scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.05)'}}}}});
+
+new Chart(cAsoMonth,{type:'bar',data:{labels:['Jul','Aug','Sep'],
+  datasets:[{data:[10,6,8],backgroundColor:C.green,borderRadius:6}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+  scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.05)'},ticks:{stepSize:2}}}}});
+
+const q3={
+ "July":["Riddle Reveal","3D Cube Maze","Car Away!","Tank War Squad","Train Away","Cannon Blast","Sortopia","Dino Doku","Color Ring Blast","Color Car Sort"],
+ "August":["Sheep Packer","Frog Jam 3D","Puzzle Party","Sand Scratch","Bubble Sort","Ninja Fury"],
+ "September":["PD393 - Pelican Feast","PD392 - Aquarium","Picture Word Game","Star Fill","Point Connect","Tidy Tiles","Sand Puzzle","Bee Party"]
+};
+document.getElementById('q3list').innerHTML=Object.entries(q3).map(([m,gs])=>
+ `<div class="mrow"><span class="mlabel">${m}</span><span class="mgames">${gs.join(' · ')}</span></div>`).join('');
+</script>
+</body>
+</html>
